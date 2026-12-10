@@ -1,0 +1,15 @@
+namespace Making.Api.Common.Errors;
+
+public static class ErrorCodes
+{
+    public static class Common
+    {
+        public const string BadRequest = "common.bad_request";
+        public const string NotFound = "common.not_found";
+        public const string MethodNotAllowed = "common.method_not_allowed";
+        public const string ValidationFailed = "common.validation_failed";
+        public const string InvalidValue = "common.invalid_value";
+        public const string TooManyRequests = "common.too_many_requests";
+        public const string Unexpected = "common.unexpected";
+    }
+}
