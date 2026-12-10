@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using Making.Api.Common.Extensions;
 using Scalar.AspNetCore;
 using Serilog;
@@ -13,7 +14,8 @@ builder.Services.AddSerilog((services, logger) => logger
 builder.Services.AddAppOptions();
 builder.Services.AddAppErrorHandling();
 builder.Services.AddDatabase();
-builder.Services.AddControllers();
+builder.Services.AddControllers()
+    .AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 builder.Services.AddOpenApi();
 builder.Services.AddHealthChecks();
 
