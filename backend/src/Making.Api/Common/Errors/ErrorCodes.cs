@@ -12,4 +12,9 @@ public static class ErrorCodes
         public const string TooManyRequests = "common.too_many_requests";
         public const string Unexpected = "common.unexpected";
     }
+
+    public static class Catalog
+    {
+        public const string ProductNotFound = "catalog.product_not_found";
+    }
 }

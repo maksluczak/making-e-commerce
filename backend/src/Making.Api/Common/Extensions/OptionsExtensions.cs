@@ -10,6 +10,7 @@ public static class OptionsExtensions
         services.AddValidatedOptions<CorsOriginsOptions>(CorsOriginsOptions.Section);
         services.AddValidatedOptions<AuthCookieOptions>(AuthCookieOptions.Section);
         services.AddValidatedOptions<AppUrlsOptions>(AppUrlsOptions.Section);
+        services.AddValidatedOptions<StorageOptions>(StorageOptions.Section);
 
         return services;
     }
