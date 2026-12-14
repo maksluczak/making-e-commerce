@@ -1,5 +1,3 @@
-using System.Text.Json;
-using FluentValidation;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 
@@ -14,12 +12,9 @@ public sealed class GlobalExceptionHandler(
         Exception exception,
         CancellationToken cancellationToken)
     {
-        var problemDetails = exception switch
-        {
-            AppException appException => CreateProblem(appException.StatusCode, appException.Code, appException.Message),
-            ValidationException validationException => CreateValidationProblem(validationException),
-            _ => CreateProblem(StatusCodes.Status500InternalServerError, ErrorCodes.Common.Unexpected, "Unexpected error."),
-        };
+        var problemDetails = exception is AppException appException
+            ? CreateProblem(appException.StatusCode, appException.Code, appException.Message)
+            : CreateProblem(StatusCodes.Status500InternalServerError, ErrorCodes.Common.Unexpected, "Unexpected error.");
 
         if (problemDetails.Status >= StatusCodes.Status500InternalServerError)
         {
@@ -44,20 +39,6 @@ public sealed class GlobalExceptionHandler(
             Detail = detail,
         };
         problemDetails.Extensions["code"] = code;
-        return problemDetails;
-    }
-
-    private static ProblemDetails CreateValidationProblem(ValidationException exception)
-    {
-        var problemDetails = CreateProblem(
-            StatusCodes.Status400BadRequest,
-            ErrorCodes.Common.ValidationFailed,
-            "One or more validation errors occurred.");
-
-        problemDetails.Extensions["errors"] = exception.Errors
-            .GroupBy(error => JsonNamingPolicy.CamelCase.ConvertName(error.PropertyName))
-            .ToDictionary(group => group.Key, group => group.Select(error => error.ErrorCode).ToArray());
-
         return problemDetails;
     }
 }

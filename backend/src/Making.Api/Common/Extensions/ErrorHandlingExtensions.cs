@@ -35,17 +35,32 @@ public static class ErrorHandlingExtensions
         {
             options.InvalidModelStateResponseFactory = context =>
             {
-                var errors = context.ModelState
-                    .Where(entry => entry.Value is { Errors.Count: > 0 })
+                var parameterNames = context.ActionDescriptor.Parameters.Select(parameter => parameter.Name).ToHashSet();
+
+                var invalidEntries = context.ModelState.Where(entry => entry.Value is { Errors.Count: > 0 }).ToList();
+                if (invalidEntries.Count > 1)
+                {
+                    invalidEntries.RemoveAll(entry => parameterNames.Contains(entry.Key));
+                }
+
+                var errors = invalidEntries
                     .GroupBy(entry => ToFieldName(entry.Key))
-                    .ToDictionary(group => group.Key, _ => new[] { ErrorCodes.Common.InvalidValue });
+                    .ToDictionary(
+                        group => group.Key,
+                        group => group
+                            .SelectMany(entry => entry.Value!.Errors)
+                            .Select(error => error.ErrorMessage.StartsWith("validation.") ? error.ErrorMessage : ErrorCodes.Common.InvalidValue)
+                            .Distinct()
+                            .ToArray());
 
                 var problemDetailsFactory = context.HttpContext.RequestServices
                     .GetRequiredService<ProblemDetailsFactory>();
+
                 var problem = problemDetailsFactory.CreateProblemDetails(
                     context.HttpContext,
                     statusCode: StatusCodes.Status400BadRequest,
-                    detail: "The request body is invalid.");
+                    detail: "One or more validation errors occurred.");
+
                 problem.Extensions["code"] = ErrorCodes.Common.ValidationFailed;
                 problem.Extensions["errors"] = errors;
 
@@ -64,6 +79,11 @@ public static class ErrorHandlingExtensions
     private static string ToFieldName(string modelStateKey)
     {
         var fieldName = modelStateKey.TrimStart('$', '.');
-        return fieldName.Length > 0 ? JsonNamingPolicy.CamelCase.ConvertName(fieldName) : "body";
+        if (fieldName.Length == 0)
+        {
+            return "body";
+        }
+
+        return string.Join('.', fieldName.Split('.').Select(part => JsonNamingPolicy.CamelCase.ConvertName(part)));
     }
 }
