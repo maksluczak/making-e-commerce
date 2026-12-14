@@ -1,5 +1,7 @@
 using System.Text.Json.Serialization;
 using Making.Api.Common.Extensions;
+using Making.Api.Common.Validation;
+using Making.Api.Modules.Catalog;
 using Scalar.AspNetCore;
 using Serilog;
 
@@ -14,7 +16,11 @@ builder.Services.AddSerilog((services, logger) => logger
 builder.Services.AddAppOptions();
 builder.Services.AddAppErrorHandling();
 builder.Services.AddDatabase();
-builder.Services.AddControllers()
+
+builder.Services.AddCatalogModule();
+
+builder.Services
+    .AddControllers(options => options.ModelMetadataDetailsProviders.Add(new ValidationCodeMetadataProvider()))
     .AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 builder.Services.AddOpenApi();
 builder.Services.AddHealthChecks();

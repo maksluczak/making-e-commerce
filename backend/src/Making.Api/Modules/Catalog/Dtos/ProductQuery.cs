@@ -3,7 +3,7 @@ using Making.Api.Modules.Catalog.Entities;
 
 namespace Making.Api.Modules.Catalog.Dtos;
 
-public sealed class ProductQuery
+public sealed class ProductQuery : IValidatableObject
 {
     public string? Category { get; init; }
     public Gender? Gender { get; init; }

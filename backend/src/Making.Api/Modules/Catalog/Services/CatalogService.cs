@@ -21,16 +21,16 @@ public sealed class CatalogService(AppDbContext db, IOptions<StorageOptions> sto
             .WhereIf(query.Category is not null, p => p.Category.Slug == query.Category)
             .WhereIf(query.Gender is not null, p => p.Gender == query.Gender)
             .WhereIf(query.Color is not null, p => p.Colors.Any(c => c.Slug == query.Color))
-            .WhereIf(query.Size is not null, p => p.Colors.Any(c => c.Variants.Any(v => v.Size == query.Size)))
+            .WhereIf(query.Size is not null, p => p.Colors.Any(c => c.Variants.Any(v => v.Size == query.Size && v.Stock > 0)))
             .WhereIf(query.MinPrice is not null, p => p.Price >= query.MinPrice)
-            .WhereIf(query.MinPrice is not null, p => p.Price <= query.MaxPrice)
+            .WhereIf(query.MaxPrice is not null, p => p.Price <= query.MaxPrice)
             .WhereIf(!string.IsNullOrWhiteSpace(query.Search), p => EF.Functions.ILike(p.Name, "%" + query.Search + "%"));
 
         products = query.Sort switch
         {
-            ProductSort.PriceDesc => products.OrderBy(p => p.Price),
-            ProductSort.PriceAsc => products.OrderByDescending(p => p.Price),
-            ProductSort.Popular => products.OrderBy(p => p.Popularity),
+            ProductSort.PriceAsc => products.OrderBy(p => p.Price),
+            ProductSort.PriceDesc => products.OrderByDescending(p => p.Price),
+            ProductSort.Popular => products.OrderByDescending(p => p.Popularity),
             _ => products.OrderByDescending(p => p.CreatedAt)
         };
 
