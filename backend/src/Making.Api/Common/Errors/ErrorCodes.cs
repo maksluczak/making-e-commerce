@@ -17,4 +17,14 @@ public static class ErrorCodes
     {
         public const string ProductNotFound = "catalog.product_not_found";
     }
+
+    public static class Auth
+    {
+        public const string Unauthorized = "auth.unauthorized";
+        public const string Forbidden = "auth.forbidden";
+        public const string InvalidCredentials = "auth.invalid_credentials";
+        public const string EmailTaken = "auth.email_taken";
+        public const string SessionExpired = "auth.session_expired";
+        public const string InvalidOrigin = "auth.invalid_origin";
+    }
 }
