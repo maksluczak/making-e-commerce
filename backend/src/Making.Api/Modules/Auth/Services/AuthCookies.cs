@@ -17,12 +17,18 @@ public sealed class AuthCookies(IOptions<AuthCookieOptions> options)
             tokens.AccessToken,
             CreateOptions("/", tokens.AccessTokenExpiresAt)
         );
+
+        response.Cookies.Append(
+            RefreshTokenCookie,
+            tokens.RefreshToken,
+            CreateOptions(RefreshTokenPath, tokens.RememberMe ? tokens.RefreshTokenExpiresAt : null)
+        );
     }
 
     public void Clear(HttpResponse response)
     {
         response.Cookies.Delete(AccessTokenCookie, CreateOptions("/", null));
-        response.Cookies.Delete(AccessTokenCookie, CreateOptions(RefreshTokenPath, null));
+        response.Cookies.Delete(RefreshTokenCookie, CreateOptions(RefreshTokenPath, null));
     }
 
     public string? ReadRefreshToken(HttpRequest request)

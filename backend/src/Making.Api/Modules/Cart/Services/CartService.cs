@@ -20,7 +20,7 @@ public sealed class CartService(AppDbContext db, IOptions<StorageOptions> storag
                 i.Id,
                 i.ProductVariantId,
                 i.ProductVariant.ProductColor.Product.Name,
-                i.ProductVariant.ProductColor.Slug,
+                i.ProductVariant.ProductColor.Product.Slug,
                 i.ProductVariant.ProductColor.Name,
                 i.ProductVariant.Size,
                 i.ProductVariant.ProductColor.Images
@@ -93,6 +93,7 @@ public sealed class CartService(AppDbContext db, IOptions<StorageOptions> storag
         var item = await db.CartItems
             .Where(i => i.Id == itemId && i.Cart.UserId == userId)
             .Include(i => i.ProductVariant)
+            .Include(i => i.Cart)
             .FirstOrDefaultAsync(token) ?? throw new NotFoundException(ErrorCodes.Cart.ItemNotFound);
 
         if (request.Quantity > item.ProductVariant.Stock)
@@ -110,10 +111,11 @@ public sealed class CartService(AppDbContext db, IOptions<StorageOptions> storag
     {
         var item = await db.CartItems
             .Where(i => i.Id == itemId && i.Cart.UserId == userId)
-            .Include(i => i.ProductVariant)
+            .Include(i => i.Cart)
             .FirstOrDefaultAsync(token) ?? throw new NotFoundException(ErrorCodes.Cart.ItemNotFound);
 
         db.CartItems.Remove(item);
+        item.Cart.UpdatedAt = timeProvider.GetUtcNow().UtcDateTime;
         await db.SaveChangesAsync(token);
 
         return await GetCartAsync(userId, token);

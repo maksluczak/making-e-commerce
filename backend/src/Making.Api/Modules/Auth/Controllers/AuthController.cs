@@ -14,44 +14,44 @@ public sealed class AuthController(AuthService authService, AuthCookies authCook
 {
     [HttpPost("register")]
     [EnableRateLimiting(SecurityExtensions.AuthRateLimitPolicy)]
-    public async Task<ActionResult<UserResponse>> Register(RegisterRequest request, CancellationToken ct)
+    public async Task<ActionResult<UserResponse>> Register(RegisterRequest request, CancellationToken token)
     {
-        var user = await authService.RegisterAsync(request, ct);
+        var user = await authService.RegisterAsync(request, token);
         return StatusCode(StatusCodes.Status201Created, user);
     }
 
     [HttpPost("login")]
     [EnableRateLimiting(SecurityExtensions.AuthRateLimitPolicy)]
-    public async Task<UserResponse> Login(LoginRequest request, CancellationToken ct)
+    public async Task<UserResponse> Login(LoginRequest request, CancellationToken token)
     {
-        var result = await authService.LoginAsync(request, ct);
+        var result = await authService.LoginAsync(request, token);
         authCookies.Write(Response, result.Tokens);
         return result.User;
     }
 
     [HttpPost("refresh")]
-    public async Task<NoContentResult> Refresh(CancellationToken ct)
+    public async Task<NoContentResult> Refresh(CancellationToken token)
     {
         var refreshToken = authCookies.ReadRefreshToken(Request)
             ?? throw new UnauthorizedException(ErrorCodes.Auth.SessionExpired);
 
-        var tokens = await authService.RefreshAsync(refreshToken, ct);
+        var tokens = await authService.RefreshAsync(refreshToken, token);
         authCookies.Write(Response, tokens);
         return NoContent();
     }
 
     [HttpPost("logout")]
-    public async Task<NoContentResult> Logout(CancellationToken ct)
+    public async Task<NoContentResult> Logout(CancellationToken token)
     {
-        await authService.LogoutAsync(authCookies.ReadRefreshToken(Request), ct);
+        await authService.LogoutAsync(authCookies.ReadRefreshToken(Request), token);
         authCookies.Clear(Response);
         return NoContent();
     }
 
     [Authorize]
     [HttpGet("me")]
-    public Task<UserResponse> Me(CancellationToken ct)
+    public Task<UserResponse> Me(CancellationToken token)
     {
-        return authService.GetCurrentUserAsync(User.GetUserId(), ct);
+        return authService.GetCurrentUserAsync(User.GetUserId(), token);
     }
 }

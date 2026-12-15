@@ -43,4 +43,12 @@ public static class ErrorCodes
         public const string OutOfStock = "orders.out_of_stock";
         public const string CannotCancel = "orders.cannot_cancel";
     }
+
+    public static class Admin
+    {
+        public const string SlugTaken = "admin.slug_taken";
+        public const string CategoryNotFound = "admin.category_not_found";
+        public const string InvalidImage = "admin.invalid_image";
+        public const string InvalidStatusChange = "admin.invalid_status_change";
+    }
 }

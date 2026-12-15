@@ -2,6 +2,7 @@ using System.Text.Json.Serialization;
 using Making.Api.Common.Extensions;
 using Making.Api.Common.Security;
 using Making.Api.Common.Validation;
+using Making.Api.Modules.Admin;
 using Making.Api.Modules.Auth;
 using Making.Api.Modules.Cart;
 using Making.Api.Modules.Catalog;
@@ -26,6 +27,7 @@ builder.Services.AddCatalogModule();
 builder.Services.AddAuthModule();
 builder.Services.AddCartModule();
 builder.Services.AddOrdersModule();
+builder.Services.AddAdminModule();
 
 builder.Services
     .AddControllers(options => options.ModelMetadataDetailsProviders.Add(new ValidationCodeMetadataProvider()))
