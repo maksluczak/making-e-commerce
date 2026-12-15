@@ -5,6 +5,7 @@ using Making.Api.Common.Validation;
 using Making.Api.Modules.Auth;
 using Making.Api.Modules.Cart;
 using Making.Api.Modules.Catalog;
+using Making.Api.Modules.Orders;
 using Scalar.AspNetCore;
 using Serilog;
 
@@ -24,6 +25,7 @@ builder.Services.AddAppSecurity();
 builder.Services.AddCatalogModule();
 builder.Services.AddAuthModule();
 builder.Services.AddCartModule();
+builder.Services.AddOrdersModule();
 
 builder.Services
     .AddControllers(options => options.ModelMetadataDetailsProviders.Add(new ValidationCodeMetadataProvider()))
