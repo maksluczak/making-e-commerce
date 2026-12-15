@@ -1,6 +1,8 @@
 using System.Text.Json.Serialization;
 using Making.Api.Common.Extensions;
+using Making.Api.Common.Security;
 using Making.Api.Common.Validation;
+using Making.Api.Modules.Auth;
 using Making.Api.Modules.Catalog;
 using Scalar.AspNetCore;
 using Serilog;
@@ -16,8 +18,10 @@ builder.Services.AddSerilog((services, logger) => logger
 builder.Services.AddAppOptions();
 builder.Services.AddAppErrorHandling();
 builder.Services.AddDatabase();
+builder.Services.AddAppSecurity();
 
 builder.Services.AddCatalogModule();
+builder.Services.AddAuthModule();
 
 builder.Services
     .AddControllers(options => options.ModelMetadataDetailsProviders.Add(new ValidationCodeMetadataProvider()))
@@ -36,6 +40,12 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();
     app.MapScalarApiReference();
 }
+
+app.UseCors(SecurityExtensions.FrontendCorsPolicy);
+app.UseMiddleware<OriginCheckMiddleware>();
+app.UseRateLimiter();
+app.UseAuthentication();
+app.UseAuthorization();
 
 app.MapHealthChecks("/health");
 app.MapControllers();
