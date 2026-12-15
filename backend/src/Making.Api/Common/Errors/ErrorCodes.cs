@@ -27,4 +27,11 @@ public static class ErrorCodes
         public const string SessionExpired = "auth.session_expired";
         public const string InvalidOrigin = "auth.invalid_origin";
     }
+
+    public static class Cart
+    {
+        public const string ItemNotFound = "cart.item_not_found";
+        public const string VariantNotFound = "cart.variant_not_found";
+        public const string OutOfStock = "cart.out_of_stock";
+    }
 }
