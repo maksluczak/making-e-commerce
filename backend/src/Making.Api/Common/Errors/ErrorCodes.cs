@@ -35,4 +35,12 @@ public static class ErrorCodes
         public const string OutOfStock = "cart.out_of_stock";
         public const string QuantityLimit = "cart.quantity_limit";
     }
+
+    public static class Orders
+    {
+        public const string NotFound = "orders.not_found";
+        public const string CartEmpty = "orders.cart_empty";
+        public const string OutOfStock = "orders.out_of_stock";
+        public const string CannotCancel = "orders.cannot_cancel";
+    }
 }

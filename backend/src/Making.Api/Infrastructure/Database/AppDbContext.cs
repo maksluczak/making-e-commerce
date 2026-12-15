@@ -1,6 +1,7 @@
 using Making.Api.Modules.Auth.Entities;
 using Making.Api.Modules.Cart.Entities;
 using Making.Api.Modules.Catalog.Entities;
+using Making.Api.Modules.Orders.Entities;
 using Microsoft.EntityFrameworkCore;
 using CartEntity = Making.Api.Modules.Cart.Entities.Cart;
 
@@ -22,6 +23,10 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
     // Cart
     public DbSet<CartEntity> Carts => Set<CartEntity>();
     public DbSet<CartItem> CartItems => Set<CartItem>();
+
+    // Orders
+    public DbSet<Order> Orders => Set<Order>();
+    public DbSet<OrderItem> OrderItems => Set<OrderItem>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
