@@ -20,6 +20,8 @@ public static class ErrorHandlingExtensions
                     problem.Extensions["code"] = problem.Status switch
                     {
                         StatusCodes.Status400BadRequest => ErrorCodes.Common.BadRequest,
+                        StatusCodes.Status401Unauthorized => ErrorCodes.Auth.Unauthorized,
+                        StatusCodes.Status403Forbidden => ErrorCodes.Auth.Forbidden,
                         StatusCodes.Status404NotFound => ErrorCodes.Common.NotFound,
                         StatusCodes.Status405MethodNotAllowed => ErrorCodes.Common.MethodNotAllowed,
                         StatusCodes.Status429TooManyRequests => ErrorCodes.Common.TooManyRequests,
