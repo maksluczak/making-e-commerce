@@ -15,7 +15,7 @@ export default function CartPage() {
     if (!cart) return <Spinner label="Loading your cart…" />;
 
     if (cart.items.length === 0) {
-        return <EmptyState title="Your cart is empty" action={<Link href="/" className={buttonClasses()}>Start shopping</Link>} />;
+        return <EmptyState title="Your cart is empty" action={<Link href="/client/public" className={buttonClasses()}>Start shopping</Link>} />;
     }
 
     const canCheckout = cart.items.every((item) => item.inStock);
