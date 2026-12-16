@@ -1,0 +1,21 @@
+@import "tailwindcss";
+
+@theme {
+    --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+    --color-ink: #111111;
+    --color-muted: #6b6b6b;
+    --color-line: #111111;
+    --color-soft: #f4f4f2;
+    --color-danger: #b42318;
+    --color-success: #1f7a3a;
+}
+
+@layer base {
+    body {
+        @apply bg-white text-ink antialiased;
+    }
+
+    :focus-visible {
+        @apply outline-2 outline-offset-2 outline-ink;
+    }
+}
